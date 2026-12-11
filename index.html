@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Générateur de CV</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,-apple-system,'Segoe UI',Roboto,Arial,sans-serif;background:#f3f4f6;color:#111}
+header.top{background:#111827;color:#fff;padding:18px 16px;text-align:center}
+header.top h1{margin:0;font-size:20px}
+header.top p{margin:4px 0 0;font-size:13px;opacity:.75}
+main{max-width:1000px;margin:0 auto;padding:14px}
+section.card{background:#fff;border-radius:14px;padding:16px;margin-bottom:16px;box-shadow:0 1px 3px rgba(0,0,0,.08)}
+h2{margin:0 0 12px;font-size:17px}
+h2 span{display:inline-block;background:#111827;color:#fff;border-radius:50%;width:26px;height:26px;text-align:center;line-height:26px;font-size:14px;margin-right:8px}
+.grid2{display:grid;grid-template-columns:1fr;gap:10px}
+@media(min-width:620px){.grid2{grid-template-columns:1fr 1fr}}
+label{display:block;font-size:12px;font-weight:600;color:#374151;margin-bottom:3px}
+input,select,textarea{width:100%;padding:10px;border:1px solid #d1d5db;border-radius:8px;font-size:15px;font-family:inherit;background:#fff}
+textarea{resize:vertical;min-height:70px}
+fieldset{border:1px solid #e5e7eb;border-radius:10px;margin:0 0 14px;padding:12px}
+legend{font-weight:700;font-size:13px;padding:0 6px}
+.blk{border:1px dashed #d1d5db;border-radius:10px;padding:10px;margin-bottom:10px;position:relative}
+.blk .x{position:absolute;top:6px;right:6px;background:#fee2e2;border:0;border-radius:8px;color:#b91c1c;font-size:18px;width:32px;height:32px}
+.btn{background:#111827;color:#fff;border:0;border-radius:10px;padding:12px 18px;font-size:15px;font-weight:600;cursor:pointer}
+.btn.alt{background:#e5e7eb;color:#111}
+.btn.big{width:100%;margin-top:10px;background:#16a34a}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.hint{font-size:12px;color:#6b7280;margin:4px 0 0}
+#step2{display:none}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}
+.chip{border:1px solid #d1d5db;background:#fff;border-radius:8px;padding:7px 10px;font-size:13px;font-weight:600;cursor:pointer;min-width:52px}
+.chip.sel{background:#111827;color:#fff;border-color:#111827}
+#pv{background:#e5e7eb;border-radius:10px;padding:10px;overflow:hidden}
+#pvw{transform-origin:top left}
+#host{position:fixed;left:-12000px;top:0}
+footer.contact{max-width:1000px;margin:0 auto;padding:6px 14px 28px;text-align:center;color:#374151;font-size:14px}
+footer.contact a{display:inline-block;margin:6px 4px 0;padding:10px 16px;border-radius:10px;background:#111827;color:#fff;text-decoration:none;font-weight:600}
+footer.contact a.wa{background:#16a34a}
+#all{display:none;grid-template-columns:repeat(2,1fr);gap:10px;margin-top:10px}
+@media(min-width:620px){#all{grid-template-columns:repeat(4,1fr)}}
+.tp{border:3px solid transparent;border-radius:10px;background:#f9fafb;padding:5px;cursor:pointer;text-align:center}
+.tp.sel{border-color:#111827;background:#fff}
+.tp .th{position:relative;overflow:hidden;background:#fff;border:1px solid #e5e7eb;border-radius:4px;aspect-ratio:794/1123}
+.tp .th .cv{position:absolute;top:0;left:0;transform-origin:top left}
+.tp b{display:block;font-size:12px;margin-top:4px}
+#ph img{width:70px;height:70px;object-fit:cover;border-radius:50%;margin-top:6px}
+
+/* ===== CV ===== */
+.cv{width:794px;min-height:1123px;background:#fff;color:#222;font-family:var(--f);font-size:13px;line-height:1.5;position:relative}
+.cv *{box-sizing:border-box}
+.cv h1{margin:0;font-size:34px;line-height:1.1;color:var(--c);font-weight:800;text-transform:uppercase;letter-spacing:1px}
+.cv .ti{font-size:15px;margin-top:6px;color:#4b5563;letter-spacing:2px;text-transform:uppercase}
+.cv .ph{width:140px;height:140px;object-fit:cover;display:block}
+.cv .hc{font-size:12.5px;font-weight:800;letter-spacing:2px;text-transform:uppercase;color:var(--c);margin:0 0 10px;padding-bottom:5px;border-bottom:2px solid var(--c)}
+.cv .sec{margin-bottom:22px}
+.cv .it{margin-bottom:13px}
+.cv .r1{display:flex;justify-content:space-between;gap:10px;font-size:14px}
+.cv .dt{color:#6b7280;font-size:12px;white-space:nowrap}
+.cv .co{color:var(--c);font-weight:600;font-size:12.5px}
+.cv ul{margin:4px 0 0;padding-left:18px}
+.cv li{margin-bottom:2px}
+.cv p{margin:0}
+.cv .ct{list-style:none;padding:0;margin:0}
+.cv .ct li{margin-bottom:7px;word-break:break-word}
+.cv .ct small{display:block;font-size:10px;text-transform:uppercase;letter-spacing:1px;opacity:.7}
+.cv .ls{list-style:none;padding:0;margin:0}
+.cv .ls li{padding:3px 0}
+/* côtés */
+.cv.sl,.cv.sr{display:flex;background:linear-gradient(to right,var(--sb) 250px,#fff 250px)}
+.cv.sr{flex-direction:row-reverse;background:linear-gradient(to left,var(--sb) 250px,#fff 250px)}
+.cv .side{width:250px;flex:none;padding:34px 22px;color:var(--sc)}
+.cv .side .hc{color:var(--sh);border-bottom-color:var(--sh);opacity:1}
+.cv .side .ph{margin:0 auto 24px;border-radius:50%}
+.cv .main{flex:1;padding:38px 34px}
+.cv .main .head{margin-bottom:24px}
+/* bandeau */
+.cv.bn .hd{display:flex;align-items:center;gap:26px;padding:34px 38px;background:var(--hb);color:var(--hcl)}
+.cv.bn .hd h1{color:var(--hcl)}.cv.bn .hd .ti{color:var(--hcl);opacity:.85}
+.cv.bn .hd .ph{width:120px;height:120px;border-radius:50%;border:4px solid rgba(255,255,255,.7)}
+.cv.bn .bd{display:flex}
+.cv.bn .side{background:var(--sb);color:var(--sc);width:240px;padding:28px 22px}
+.cv.bn .main{padding:28px 32px}
+/* une colonne */
+.cv.one{padding:40px 46px}
+.cv.one .hd{display:flex;align-items:center;gap:24px;margin-bottom:22px;padding-bottom:18px;border-bottom:3px solid var(--c)}
+.cv.one .hd .ph{width:110px;height:110px;border-radius:50%}
+.cv.one .ctr{margin-top:10px;display:flex;flex-wrap:wrap;gap:4px 16px;font-size:12px;color:#4b5563}
+.cv.one .sk{display:flex;flex-wrap:wrap;gap:6px;list-style:none;padding:0;margin:0}
+.cv.one .sk li{background:var(--t);color:var(--c);padding:3px 10px;border-radius:12px;font-weight:600;font-size:12px;margin:0}
+.cv.one .ex{display:flex;flex-wrap:wrap;gap:0 4%}
+.cv.one .ex .sec{width:48%}
+/* variantes */
+.cv.cls .hd{flex-direction:column;text-align:center;border-bottom:0;gap:10px}
+.cv.cls .ctr{justify-content:center}
+.cv.cls .hd:after{content:"";display:block;width:100%;height:3px;background:var(--c);margin-top:6px}
+.cv.min h1{font-weight:300;letter-spacing:6px;font-size:32px}
+.cv.min .hd{border-bottom:1px solid #d1d5db}
+.cv.min .hc{border:0;font-weight:600;color:#6b7280;letter-spacing:3px}
+.cv.min .it{display:grid;grid-template-columns:130px 1fr;gap:12px}
+.cv.min .it .r1{display:contents}
+.cv.min .it .r1 .dt{grid-row:1;grid-column:1;white-space:normal}
+.cv.min .it .r1 b{grid-row:1;grid-column:2}
+.cv.min .it .co,.cv.min .it ul,.cv.min .it .ds{grid-column:2}
+.cv.tl .main .it,.cv.tl.one .it{border-left:2px solid var(--c);padding-left:16px;position:relative;margin-left:5px}
+.cv.tl .it:before{content:"";position:absolute;left:-7px;top:4px;width:12px;height:12px;border-radius:50%;background:var(--c);border:2px solid #fff}
+.cv.bld h1{display:inline-block;background:var(--c);color:#fff;padding:8px 16px;font-size:30px}
+.cv.bld .hd{border-bottom:0}
+.cv.bld .hc{background:var(--c);color:#fff;padding:5px 10px;border:0}
+.cv.ele h1{font-weight:400;letter-spacing:5px;font-size:30px}
+.cv.ele .hd{flex-direction:column;text-align:center;border-bottom:0;gap:8px}
+.cv.ele .ctr{justify-content:center}
+.cv.ele .hd:after{content:"";display:block;width:100%;height:6px;border-top:1px solid var(--c);border-bottom:1px solid var(--c);margin-top:8px}
+.cv.ele .hc{text-align:center;border:0;font-weight:600;letter-spacing:4px}
+.cv.ele .hc:before,.cv.ele .hc:after{content:"";display:inline-block;width:40px;height:1px;background:var(--c);vertical-align:middle;margin:0 10px}
+</style>
+</head>
+<body>
+<header class="top"><h1>📄 Générateur de CV</h1><p>Remplissez vos informations, puis choisissez parmi 60 modèles (CV 1, CV 2…)</p></header>
+<main>
+
+<div id="step1">
+<section class="card"><h2><span>1</span>Vos informations</h2>
+<fieldset><legend>Identité</legend><div class="grid2">
+<div><label>Prénom et nom</label><input id="nom"></div>
+<div><label>Titre / poste visé</label><input id="titre"></div>
+<div><label>Email</label><input id="email" type="email"></div>
+<div><label>Téléphone</label><input id="tel"></div>
+<div><label>Adresse / ville</label><input id="adr"></div>
+<div><label>LinkedIn / site (optionnel)</label><input id="web"></div>
+<div style="grid-column:1/-1" id="ph"><label>Photo (facultatif)</label><input id="photo" type="file" accept="image/*"><div class="hint">Sans photo, le CV s'affiche simplement sans photo.</div></div>
+</div></fieldset>
+<fieldset><legend>Profil</legend><label>Résumé professionnel</label><textarea id="profil" rows="4"></textarea></fieldset>
+<fieldset><legend>Expériences professionnelles</legend><div id="exps"></div><button class="btn alt" id="addExp" type="button">+ Ajouter une expérience</button></fieldset>
+<fieldset><legend>Formations</legend><div id="fors"></div><button class="btn alt" id="addFor" type="button">+ Ajouter une formation</button></fieldset>
+<fieldset><legend>Compétences, langues et plus</legend><div class="grid2">
+<div><label>Compétences (une par ligne)</label><textarea id="comp" rows="6"></textarea></div>
+<div><label>Langues (une par ligne, ex : Français - Natif)</label><textarea id="lang" rows="6"></textarea></div>
+<div><label>Certifications (une par ligne)</label><textarea id="cert" rows="4"></textarea></div>
+<div><label>Centres d'intérêt (un par ligne)</label><textarea id="inter" rows="4"></textarea></div>
+</div></fieldset>
+<div class="row"><button class="btn" id="go" type="button">Choisir mon modèle de CV →</button><button class="btn alt" id="clr" type="button">Vider le formulaire</button></div>
+</section>
+</div>
+
+<div id="step2">
+<section class="card"><h2><span>2</span>Choisir le modèle et télécharger</h2>
+<div class="row"><button class="btn alt" id="back" type="button">← Modifier mes infos</button><button class="btn alt" id="prev" type="button">◀</button><b id="cur">CV 1</b><button class="btn alt" id="next" type="button">▶</button></div>
+<div class="chips" id="chips"></div>
+<div id="pv"><div id="pvw"></div></div>
+<button class="btn big" id="dl" type="button">⬇ Télécharger ce CV en PDF</button>
+<div class="row" style="margin-top:8px"><button class="btn alt" id="pr" type="button">🖨 Imprimer</button><button class="btn alt" id="tog" type="button">Voir tous les modèles en miniatures</button></div>
+<div id="all"></div>
+</section>
+</div>
+</main>
+<footer class="contact"><div>Une question ou besoin d'aide ? Contactez-moi</div><a class="wa" href="https://wa.me/22893808038" target="_blank" rel="noopener">💬 WhatsApp</a><a href="tel:+22893808038">📞 +228 93 80 80 38</a></footer>
+<div id="host"></div>
+
+<script>
+var $=function(i){return document.getElementById(i)};
+function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+var photo='',sel=0;
+var F=["'Segoe UI',Helvetica,Arial,sans-serif","Georgia,'Times New Roman',serif","'Trebuchet MS',Helvetica,sans-serif","'Palatino Linotype',Palatino,serif","Verdana,Geneva,sans-serif"];
+var P=['#1d4ed8','#0f766e','#b91c1c','#7c3aed','#ea580c','#15803d','#0c4a6e','#be185d','#374151','#a16207','#0891b2','#4d7c0f'];
+// type : sl,sr,bn,one ; cls : variante ; sk : style du côté (solid,light,dark) ; hb : style du bandeau
+var LAY=[
+{s:'sl',k:'solid',x:''},{s:'sl',k:'light',x:''},{s:'sr',k:'solid',x:''},{s:'sl',k:'dark',x:''},
+{s:'bn',k:'light',h:'solid',x:''},{s:'bn',k:'light',h:'tint',x:''},{s:'one',x:'cls'},{s:'one',x:'min'},
+{s:'one',x:'tl'},{s:'one',x:'bld'},{s:'one',x:'ele'},{s:'sl',k:'light',x:'tl'}
+];
+var T=[];
+for(var i=0;i<60;i++){var l=i%12,k=Math.floor(i/12);T.push({n:'CV '+(i+1),L:LAY[l],c:P[(7*l+5*k)%12],f:F[(i+k)%5]})}
+function tint(h){var r=parseInt(h.substr(1,2),16),g=parseInt(h.substr(3,2),16),b=parseInt(h.substr(5,2),16);return 'rgb('+Math.round(r+(255-r)*.9)+','+Math.round(g+(255-g)*.9)+','+Math.round(b+(255-b)*.9)+')'}
+
+function lines(v){return String(v||'').split('\n').map(function(x){return x.trim()}).filter(Boolean)}
+function bullets(v){var a=lines(v);if(!a.length)return '';if(a.length==1&&!/^[-•*]/.test(a[0]))return '<div class="ds">'+esc(a[0])+'</div>';return '<ul>'+a.map(function(x){return '<li>'+esc(x.replace(/^[-•*]\s*/,''))+'</li>'}).join('')+'</ul>'}
+
+function data(){
+ var ex=[].slice.call(document.querySelectorAll('#exps .blk')).map(function(b){var q=b.querySelectorAll('input,textarea');return{p:q[0].value,e:q[1].value,l:q[2].value,d:q[3].value,t:q[4].value}}).filter(function(x){return x.p||x.e});
+ var fo=[].slice.call(document.querySelectorAll('#fors .blk')).map(function(b){var q=b.querySelectorAll('input');return{p:q[0].value,e:q[1].value,d:q[2].value}}).filter(function(x){return x.p||x.e});
+ return{nom:$('nom').value,titre:$('titre').value,email:$('email').value,tel:$('tel').value,adr:$('adr').value,web:$('web').value,profil:$('profil').value,comp:lines($('comp').value),lang:lines($('lang').value),cert:lines($('cert').value),inter:lines($('inter').value),ex:ex,fo:fo,photo:photo};
+}
+
+function cv(d,t){
+ var L=t.L,c=t.c,ti=tint(c),dk='#1f2937';
+ var sb=L.k=='solid'?c:L.k=='dark'?dk:ti, sc=L.k=='light'?'#222':'#fff', sh=L.k=='light'?c:L.k=='dark'?c:'#fff';
+ if(L.k=='dark'){sc='#e5e7eb';sh='#fff'}
+ var hb=L.h=='solid'?c:ti, hcl=L.h=='solid'?'#fff':c;
+ var st='style="--c:'+c+';--t:'+ti+';--f:'+t.f+';--sb:'+sb+';--sc:'+sc+';--sh:'+sh+';--hb:'+hb+';--hcl:'+hcl+'"';
+ var ph=d.photo?'<img class="ph" src="'+d.photo+'">':'';
+ var name='<h1>'+esc(d.nom||'Votre nom')+'</h1>'+(d.titre?'<div class="ti">'+esc(d.titre)+'</div>':'');
+ function S(h,b){return b?'<div class="sec"><div class="hc">'+h+'</div>'+b+'</div>':''}
+ var ci=[['Email',d.email],['Téléphone',d.tel],['Adresse',d.adr],['Web',d.web]].filter(function(x){return x[1]});
+ var ctSide=S('Contact','<ul class="ct">'+ci.map(function(x){return '<li><small>'+x[0]+'</small>'+esc(x[1])+'</li>'}).join('')+'</ul>');
+ var ctRow=ci.length?'<div class="ctr">'+ci.map(function(x){return '<span>'+esc(x[1])+'</span>'}).join('')+'</div>':'';
+ var ul=function(a,cl){return a.length?'<ul class="'+cl+'">'+a.map(function(x){return '<li>'+esc(x)+'</li>'}).join('')+'</ul>':''};
+ var one=L.s=='one';
+ var comp=S('Compétences',ul(d.comp,one?'sk':'ls'));
+ var lang=S('Langues',ul(d.lang.map(function(x){return x.replace(/\s*[-–—:]\s*/,' — ')}),'ls'));
+ var inter=S('Centres d\'intérêt',ul(d.inter,'ls'));
+ var cert=S('Certifications',ul(d.cert,'ls'));
+ var profil=S('Profil',d.profil?'<p>'+esc(d.profil).replace(/\n/g,'<br>')+'</p>':'');
+ var exp=S('Expériences professionnelles',d.ex.map(function(x){return '<div class="it"><div class="r1"><b>'+esc(x.p)+'</b><span class="dt">'+esc(x.d)+'</span></div><div class="co">'+esc(x.e)+(x.e&&x.l?' · ':'')+esc(x.l)+'</div>'+bullets(x.t)+'</div>'}).join(''));
+ var form=S('Formations',d.fo.map(function(x){return '<div class="it"><div class="r1"><b>'+esc(x.p)+'</b><span class="dt">'+esc(x.d)+'</span></div><div class="co">'+esc(x.e)+'</div></div>'}).join(''));
+ var cl='cv '+L.s+' '+(L.x||'');
+ if(L.s=='sl'||L.s=='sr')
+  return '<div class="'+cl+'" '+st+'><aside class="side">'+ph+ctSide+comp+lang+inter+'</aside><div class="main"><div class="head">'+name+'</div>'+profil+exp+form+cert+'</div></div>';
+ if(L.s=='bn')
+  return '<div class="'+cl+'" '+st+'><div class="hd">'+ph+'<div>'+name+'</div></div><div class="bd"><aside class="side">'+ctSide+comp+lang+inter+'</aside><div class="main">'+profil+exp+form+cert+'</div></div></div>';
+ return '<div class="'+cl+'" '+st+'><div class="hd">'+ph+'<div>'+name+ctRow+'</div></div>'+profil+exp+form+'<div class="ex">'+comp+lang+cert+inter+'</div></div>';
+}
+
+function fit(box,wrap,w,pad){
+ var s=Math.min(1,(box.clientWidth-pad)/w);wrap.style.transform='scale('+s+')';return s;
+}
+function preview(){
+ var t=T[sel];$('cur').textContent=t.n;
+ $('pvw').innerHTML=cv(data(),t);
+ var el=$('pvw').firstChild,s=fit($('pv'),$('pvw'),794,20);
+ $('pvw').style.width='794px';$('pv').style.height=(el.offsetHeight*s+20)+'px';
+ document.querySelectorAll('.chip').forEach(function(c,i){c.classList.toggle('sel',i==sel)});
+ document.querySelectorAll('.tp').forEach(function(c,i){c.classList.toggle('sel',i==sel)});
+}
+function pick(i){sel=(i+T.length)%T.length;preview()}
+function buildChips(){
+ var h=$('chips');h.innerHTML='';
+ T.forEach(function(t,i){var b=document.createElement('button');b.className='chip';b.textContent=i+1;b.onclick=function(){pick(i)};h.appendChild(b)});
+}
+function buildAll(){
+ var a=$('all');a.innerHTML='';var d=data();
+ T.forEach(function(t,i){
+  var e=document.createElement('div');e.className='tp';
+  e.innerHTML='<div class="th">'+cv(d,t)+'</div><b>'+t.n+'</b>';
+  e.onclick=function(){pick(i);window.scrollTo({top:$('pv').offsetTop-60,behavior:'smooth'})};
+  a.appendChild(e);
+ });
+ a.querySelectorAll('.th').forEach(function(th){var s=th.clientWidth/794;th.firstChild.style.transform='scale('+s+')'});
+ preview();
+}
+$('tog').onclick=function(){var a=$('all');if(a.style.display=='grid'){a.style.display='none';$('tog').textContent='Voir tous les modèles en miniatures'}else{a.style.display='grid';buildAll();$('tog').textContent='Masquer les miniatures'}};
+
+function addExp(v){
+ v=v||{};var b=document.createElement('div');b.className='blk';
+ b.innerHTML='<button type="button" class="x">×</button><div class="grid2"><div><label>Poste</label><input value="'+esc(v.p||'')+'"></div><div><label>Entreprise</label><input value="'+esc(v.e||'')+'"></div><div><label>Lieu</label><input value="'+esc(v.l||'')+'"></div><div><label>Période</label><input placeholder="2022 - 2024" value="'+esc(v.d||'')+'"></div><div style="grid-column:1/-1"><label>Missions (une par ligne)</label><textarea rows="3">'+esc(v.t||'')+'</textarea></div></div>';
+ b.querySelector('.x').onclick=function(){b.remove()};$('exps').appendChild(b);
+}
+function addFor(v){
+ v=v||{};var b=document.createElement('div');b.className='blk';
+ b.innerHTML='<button type="button" class="x">×</button><div class="grid2"><div><label>Diplôme / formation</label><input value="'+esc(v.p||'')+'"></div><div><label>École / université</label><input value="'+esc(v.e||'')+'"></div><div><label>Période</label><input value="'+esc(v.d||'')+'"></div></div>';
+ b.querySelector('.x').onclick=function(){b.remove()};$('fors').appendChild(b);
+}
+$('addExp').onclick=function(){addExp()};$('addFor').onclick=function(){addFor()};
+
+function fill(){
+ $('nom').value='Kofi Mensah';$('titre').value='Gestionnaire commercial';$('email').value='kofi.mensah@email.com';$('tel').value='+228 90 00 00 00';$('adr').value='Lomé, Togo';$('web').value='linkedin.com/in/kofimensah';
+ $('profil').value='Professionnel motivé avec plus de 5 ans d\'expérience en gestion commerciale et relation client. Rigoureux, autonome et orienté résultats, je cherche à mettre mes compétences au service d\'une entreprise ambitieuse.';
+ $('exps').innerHTML='';$('fors').innerHTML='';
+ addExp({p:'Responsable commercial',e:'Entreprise Exemple SARL',l:'Lomé',d:'2021 - Présent',t:'Développement du portefeuille clients (+35 % en 2 ans)\nSuivi des ventes et reporting mensuel\nNégociation avec les fournisseurs'});
+ addExp({p:'Assistant commercial',e:'Société Modèle',l:'Lomé',d:'2018 - 2021',t:'Prospection et suivi des clients\nGestion des commandes et de la facturation'});
+ addFor({p:'Licence en Gestion commerciale',e:'Université de Lomé',d:'2015 - 2018'});
+ addFor({p:'Baccalauréat série G2',e:'Lycée de Tokoin',d:'2015'});
+ $('comp').value='Négociation commerciale\nGestion de la relation client\nMarketing digital\nMicrosoft Office\nGestion de projet\nTravail en équipe';
+ $('lang').value='Français - Langue maternelle\nAnglais - Intermédiaire\nÉwé - Courant';
+ $('cert').value='Certificat en marketing digital\nFormation en gestion de projet';
+ $('inter').value='Lecture\nFootball\nBénévolat';
+}
+$('clr').onclick=function(){['nom','titre','email','tel','adr','web','profil','comp','lang','cert','inter'].forEach(function(i){$(i).value=''});$('exps').innerHTML='';$('fors').innerHTML='';addExp();addFor();photo='';$('photo').value=''};
+$('photo').onchange=function(e){
+ var f=e.target.files[0];if(!f){photo='';return}
+ var r=new FileReader();r.onload=function(){var im=new Image();im.onload=function(){var s=Math.min(1,500/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=im.width*s;c.height=im.height*s;c.getContext('2d').drawImage(im,0,0,c.width,c.height);photo=c.toDataURL('image/jpeg',.9)};im.src=r.result};r.readAsDataURL(f);
+};
+$('go').onclick=function(){$('step1').style.display='none';$('step2').style.display='block';window.scrollTo(0,0);if(!$('chips').children.length)buildChips();preview();if($('all').style.display=='grid')buildAll()};
+$('back').onclick=function(){$('step2').style.display='none';$('step1').style.display='block';window.scrollTo(0,0)};
+$('prev').onclick=function(){pick(sel-1)};$('next').onclick=function(){pick(sel+1)};
+
+function fname(){return 'CV-'+((data().nom||'sans-nom').replace(/[^\w\u00C0-\u017F-]+/g,'_'))+'.pdf'}
+$('dl').onclick=function(){
+ if(!window.html2pdf){alert("Le module PDF n'a pas pu se charger (connexion requise). Utilisez « Imprimer » puis « Enregistrer en PDF ».");return}
+ var host=$('host');host.innerHTML=cv(data(),T[sel]);var el=host.firstChild;
+ el.style.minHeight=Math.max(1,Math.ceil((el.offsetHeight-3)/1123))*1123+'px';
+ $('dl').textContent='Création du PDF…';
+ var done=function(){$('dl').textContent='⬇ Télécharger ce CV en PDF';host.innerHTML=''};
+ html2pdf().set({margin:0,filename:fname(),image:{type:'jpeg',quality:.98},html2canvas:{scale:2,useCORS:true,backgroundColor:'#ffffff',windowWidth:794},jsPDF:{unit:'px',format:[794,1123],orientation:'portrait',hotfixes:['px_scaling']},pagebreak:{mode:['css','legacy'],avoid:['.it']}}).from(el).save().then(done).catch(done);
+};
+$('pr').onclick=function(){
+ var w=window.open('','_blank');if(!w)return;
+ w.document.write('<html><head><title>CV</title><style>'+document.querySelector('style').textContent+'body{background:#fff}@page{size:A4;margin:0}.cv{-webkit-print-color-adjust:exact;print-color-adjust:exact}</style></head><body>'+cv(data(),T[sel])+'</body></html>');
+ w.document.close();setTimeout(function(){w.print()},400);
+};
+['nom','titre','email','tel','adr','web','profil','comp','lang','cert','inter'].forEach(function(i){$(i).addEventListener('input',function(){if($('step2').style.display=='block')preview()})});
+window.addEventListener('resize',function(){if($('step2').style.display=='block')preview()});
+fill();
+</script>
+</body>
+</html>
